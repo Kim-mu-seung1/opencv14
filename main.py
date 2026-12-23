@@ -1,29 +1,31 @@
-import matplotlib.pyplot as plt # 그래프로 시각적으로 보기 위함
-from sklearn.linear_model import LinearRegression
-import numpy as np
+import cv2
 
-father_height = [165, 168, 170, 172, 175, 178, 180]
-child_height = [170, 185, 174, 176, 178, 181, 183]
+face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+# 얼굴 인식이 아니라 얼굴 추출(얼굴로 누구인지 구별하는게 아님)
+cap = cv2.VideoCapture(0)
 
-X = np.array(father_height).reshape(-1, 1)
-y = np.array(child_height) # 정답지
+if not cap.isOpened():
+    print("웹 캡 오픈 실패")
+    exit
+    
+while True:
+    ret, frame = cap.read()
 
-model = LinearRegression()
-model.fit(X, y)
+    if not ret:
+        break
+    
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    
+    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5,minSize=(30,30))
+    
+    for(x,y,w,h) in faces:
+        cv2.rectangle(frame, (x,y), (x+w, y+h), (255, 0, 0), 2)
+    
+    cv2.imshow("Face Detection", frame)
+    
+    if cv2.waitKey(1) == 27: # 1FPS
+        break
+    
+cap.release()
+cv2.destroyAllWindows()
 
-#전처리할게 없어서 파이프라인 안만듬
-
-pred = model.predict([[165]]) # 아빠키가 174일때 자녀 키 예측
-print("아빠 키가 174일때, 자녀 키 예측 결과 : ", pred)
-X_line = np.linspace(min(father_height), max(father_height), 100).reshape(-1, 1)
-y_line = model.predict(X_line)
-
-plt.scatter(father_height, child_height, label = "Data")
-plt.plot(X_line, y_line, label="Linear Regression")
-
-plt.xlabel("Father Height (cm)")
-plt.ylabel("Child Height (cm)")
-plt.title("Simple Linear Regression Example")
-plt.legend()
-
-plt.show()
