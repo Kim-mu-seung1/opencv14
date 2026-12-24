@@ -1,24 +1,19 @@
-import pandas as pd
-
-df = pd.read_csv("dataset/student.csv")
-
-methods = [] # 메소드
-attributes = [] # 속성
-
-for name in dir(df):
-    if name.startswith("_"):
-        continue
+def test_match(point:tuple) -> str:
     
-    try:
-        attr = getattr(df, name)
+    ret = ""
+
+    match point: # 튜플을 받아서 패턴 매칭
+        case(0,0):
+            ret = "원점 입니다."
+        case(0,y):
+            ret = f"x축 위의 점 y={y}"
+        case(x,0):
+            ret = f"y축 위의 점 x = {x}"
+        case(x,y):
+            ret = f"원점도, 축위에 있지도 않은 좌표 ({x},{y})"
+        case _:
+            raise ValueError("좌표가 아닙니다.")
         
-    except Exception as e:
-        continue
-    
-    if callable(attr): # callable이면 함수라는 뜻
-        methods.append(name) # 객체의 함수들이 담겨져있음
-    else:
-        attributes.append(name) # 객체의 변수들이 담겨져있음
-        
-    # 라이브러리 안에 어떤 함수, 변수들이 있는지 확인할 수 있음
-    
+    return ret
+
+

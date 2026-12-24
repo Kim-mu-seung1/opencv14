@@ -58,7 +58,7 @@ def main() :
                 
             if is_right_moving :
                 cv2.rectangle(frame, (x,y), (x+w, y+h), (0, 0, 255), 2)
-                cv2.putText(frame, "Blue", (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,255), 2 )
+                cv2.putText(frame, "Blue", (x, y - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,255), 2)
                 
         prev_centers = [(cx, cy) for _,_,_,_, cx, cy in current_objects]
         

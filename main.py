@@ -1,31 +1,24 @@
-import cv2
+#main.py
+from rps import *
+#from test import test_match
+def main():
 
-face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-# 얼굴 인식이 아니라 얼굴 추출(얼굴로 누구인지 구별하는게 아님)
-cap = cv2.VideoCapture(0)
+    while True:
+        choice = game.show_menu()
+        
+        match choice:
+            case "1": capture.run()
+            case "2": prepare_dataset.run()
+            case "3": train.run()
+            case "4": game.run()
+            case "7": model_transfer.run() # 전이학습한걸로 게임
+            case "8": train_transfer.run() # 전이학습
+            case "9": evaluate.run()
+            case "0": break
+            case _: print("잘못된 메뉴입니다.")
 
-if not cap.isOpened():
-    print("웹 캡 오픈 실패")
-    exit
+if __name__ == "__main__":
+    main()
+    # x,y = map(int, input("x, y 좌표를 입력하세요 : ").split(","))
+    # print(test_match((x,y)))
     
-while True:
-    ret, frame = cap.read()
-
-    if not ret:
-        break
-    
-    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    
-    faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5,minSize=(30,30))
-    
-    for(x,y,w,h) in faces:
-        cv2.rectangle(frame, (x,y), (x+w, y+h), (255, 0, 0), 2)
-    
-    cv2.imshow("Face Detection", frame)
-    
-    if cv2.waitKey(1) == 27: # 1FPS
-        break
-    
-cap.release()
-cv2.destroyAllWindows()
-
